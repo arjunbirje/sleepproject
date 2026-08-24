@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleepiness rating — Wake/Fast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="utility-bar">
+    <span><strong>Research recruitment site</strong> &mdash; participation is voluntary and can be withdrawn at any time</span>
+    <span>Questions? <a href="protocol.html" data-nav style="color:inherit;">Contact the study team</a></span>
+  </div>
+  <header class="topbar">
+    <a class="brand" href="index.html" data-nav>
+      <span class="brand-mark" aria-hidden="true">W/F</span>
+      <span class="brand-full">Wake/Fast Study<span class="brand-sub">Protocol WF-2026-01</span></span>
+    </a>
+    <nav class="topnav">
+      <a href="dashboard.html" data-nav>My forms</a>
+      <span class="pid-badge" id="pidBadge" data-pid-badge>Not registered</span>
+    </nav>
+  </header>
+  <div class="flash-stack" id="flashStack"></div>
+
+  <main>
+    <span class="eyebrow">Karolinska Sleepiness Scale</span>
+    <h1>How awake do you feel right now?</h1>
+    <p>Pick the number that best matches this exact moment.</p>
+
+    <form class="card" id="kssForm">
+      <input type="hidden" name="participant_id">
+
+      <div class="scale-row">
+        <div class="scale-opt"><input type="radio" id="s1" name="score" value="1" required><label for="s1">1</label></div>
+        <div class="scale-opt"><input type="radio" id="s2" name="score" value="2"><label for="s2">2</label></div>
+        <div class="scale-opt"><input type="radio" id="s3" name="score" value="3"><label for="s3">3</label></div>
+        <div class="scale-opt"><input type="radio" id="s4" name="score" value="4"><label for="s4">4</label></div>
+        <div class="scale-opt"><input type="radio" id="s5" name="score" value="5"><label for="s5">5</label></div>
+        <div class="scale-opt"><input type="radio" id="s6" name="score" value="6"><label for="s6">6</label></div>
+        <div class="scale-opt"><input type="radio" id="s7" name="score" value="7"><label for="s7">7</label></div>
+        <div class="scale-opt"><input type="radio" id="s8" name="score" value="8"><label for="s8">8</label></div>
+        <div class="scale-opt"><input type="radio" id="s9" name="score" value="9"><label for="s9">9</label></div>
+      </div>
+      <div class="scale-caption">
+        <span>1 — extremely alert</span>
+        <span>9 — very sleepy, fighting sleep</span>
+      </div>
+
+      <button class="btn stim" type="submit">Submit rating</button>
+    </form>
+
+    <div class="card" id="doneCard" style="display:none;">
+      <p>Rating saved to a downloaded file.</p>
+      <a class="btn stim" href="dashboard.html" data-nav>Back to my forms</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h4>About this study</h4>
+        <p>An independent behavioral study on sleep restriction and fasting, run by student researchers for educational purposes.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Participate</h4>
+        <a href="protocol.html" data-nav>Read the protocol</a>
+        <a href="consent.html" data-nav>Informed consent</a>
+        <a href="register.html" data-nav>Join the study</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>Study coordinator<br>[coordinator email/phone]</p>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <span>Protocol WF-2026-01 &middot; v1.0 &middot; data downloads to your device only</span>
+      <span data-pid-badge>Not registered</span>
+    </div>
+  </footer>
+
+<script src="js/common.js"></script>
+<script>
+
+  document.getElementById("kssForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const data = WakeFast.formToObject(e.target);
+    data.form = "kss";
+    data.score = Number(data.score);
+    data.submitted_at = WakeFast.nowIso();
+    const pid = data.participant_id || "unknown";
+    WakeFast.downloadJSON(data, `${pid}_kss_${Date.now()}.json`);
+    document.getElementById("doneCard").style.display = "block";
+    WakeFast.showFlash(`Sleepiness rating (${data.score}/9) saved to a downloaded file.`, "success");
+  });
+</script>
+</body>
+</html>

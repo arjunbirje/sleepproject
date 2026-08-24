@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symptom check — Wake/Fast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="utility-bar">
+    <span><strong>Research recruitment site</strong> &mdash; participation is voluntary and can be withdrawn at any time</span>
+    <span>Questions? <a href="protocol.html" data-nav style="color:inherit;">Contact the study team</a></span>
+  </div>
+  <header class="topbar">
+    <a class="brand" href="index.html" data-nav>
+      <span class="brand-mark" aria-hidden="true">W/F</span>
+      <span class="brand-full">Wake/Fast Study<span class="brand-sub">Protocol WF-2026-01</span></span>
+    </a>
+    <nav class="topnav">
+      <a href="dashboard.html" data-nav>My forms</a>
+      <span class="pid-badge" id="pidBadge" data-pid-badge>Not registered</span>
+    </nav>
+  </header>
+  <div class="flash-stack" id="flashStack"></div>
+
+  <main>
+    <span class="eyebrow">"Feel" check</span>
+    <h1>How's your body doing?</h1>
+
+    <form class="card" id="symptomsForm">
+      <input type="hidden" name="participant_id">
+
+      <label class="first" for="headache">Headache (0 = none, 3 = severe)</label>
+      <select id="headache" name="headache">
+        <option value="0">0 — none</option><option value="1">1 — mild</option>
+        <option value="2">2 — moderate</option><option value="3">3 — severe</option>
+      </select>
+
+      <label for="dizziness">Dizziness</label>
+      <select id="dizziness" name="dizziness">
+        <option value="0">0 — none</option><option value="1">1 — mild</option>
+        <option value="2">2 — moderate</option><option value="3">3 — severe</option>
+      </select>
+
+      <label for="stomach">Stomach issues</label>
+      <select id="stomach" name="stomach">
+        <option value="0">0 — none</option><option value="1">1 — mild</option>
+        <option value="2">2 — moderate</option><option value="3">3 — severe</option>
+      </select>
+
+      <label for="shaky">Shaky / heavy hands or muscles</label>
+      <select id="shaky" name="shaky">
+        <option value="0">0 — none</option><option value="1">1 — mild</option>
+        <option value="2">2 — moderate</option><option value="3">3 — severe</option>
+      </select>
+
+      <label for="mood">Mood / irritability right now</label>
+      <input type="text" id="mood" name="mood" placeholder="e.g. fine, a bit irritable, low energy">
+
+      <label for="notes">Anything else worth flagging?</label>
+      <textarea id="notes" name="notes" placeholder="Optional"></textarea>
+
+      <button class="btn stim" type="submit">Submit check-in</button>
+    </form>
+
+    <p class="help">If you're feeling more than mildly unwell at any point, stop the protocol and eat/rest — tell your study coordinator right away.</p>
+
+    <div class="card" id="doneCard" style="display:none;">
+      <p>Symptom check saved to a downloaded file.</p>
+      <a class="btn stim" href="dashboard.html" data-nav>Back to my forms</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h4>About this study</h4>
+        <p>An independent behavioral study on sleep restriction and fasting, run by student researchers for educational purposes.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Participate</h4>
+        <a href="protocol.html" data-nav>Read the protocol</a>
+        <a href="consent.html" data-nav>Informed consent</a>
+        <a href="register.html" data-nav>Join the study</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>Study coordinator<br>[coordinator email/phone]</p>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <span>Protocol WF-2026-01 &middot; v1.0 &middot; data downloads to your device only</span>
+      <span data-pid-badge>Not registered</span>
+    </div>
+  </footer>
+
+<script src="js/common.js"></script>
+<script>
+
+  document.getElementById("symptomsForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const data = WakeFast.formToObject(e.target);
+    data.form = "symptoms";
+    data.submitted_at = WakeFast.nowIso();
+    const pid = data.participant_id || "unknown";
+    WakeFast.downloadJSON(data, `${pid}_symptoms_${Date.now()}.json`);
+    document.getElementById("doneCard").style.display = "block";
+    WakeFast.showFlash("Symptom check saved to a downloaded file.", "success");
+  });
+</script>
+</body>
+</html>

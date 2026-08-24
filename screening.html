@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health screening — Wake/Fast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="utility-bar">
+    <span><strong>Research recruitment site</strong> &mdash; participation is voluntary and can be withdrawn at any time</span>
+    <span>Questions? <a href="protocol.html" data-nav style="color:inherit;">Contact the study team</a></span>
+  </div>
+  <header class="topbar">
+    <a class="brand" href="index.html" data-nav>
+      <span class="brand-mark" aria-hidden="true">W/F</span>
+      <span class="brand-full">Wake/Fast Study<span class="brand-sub">Protocol WF-2026-01</span></span>
+    </a>
+    <nav class="topnav">
+      <a href="dashboard.html" data-nav>My forms</a>
+      <span class="pid-badge" id="pidBadge" data-pid-badge>Not registered</span>
+    </nav>
+  </header>
+  <div class="flash-stack" id="flashStack"></div>
+
+  <main>
+    <span class="eyebrow">Step 2 · Before anything else</span>
+    <h1>Health screening</h1>
+    <p>This isn't about disqualifying you — it's to keep fasting and sleep restriction safe. Answer honestly; anything checked here means the fasting/sleep-restriction protocol isn't a safe fit for you.</p>
+
+    <form class="card" id="screeningForm">
+      <input type="hidden" name="participant_id">
+
+      <label class="first">Do any of these apply to you?</label>
+      <div class="check-row"><input type="checkbox" id="c1" name="condition" value="diabetes or blood sugar regulation issues"><label for="c1" style="margin:0;font-weight:400;">Diabetes or blood sugar regulation issues</label></div>
+      <div class="check-row"><input type="checkbox" id="c2" name="condition" value="history of fainting, seizures, or dizziness spells"><label for="c2" style="margin:0;font-weight:400;">History of fainting, seizures, or dizziness spells</label></div>
+      <div class="check-row"><input type="checkbox" id="c3" name="condition" value="eating disorder history"><label for="c3" style="margin:0;font-weight:400;">Eating disorder history</label></div>
+      <div class="check-row"><input type="checkbox" id="c4" name="condition" value="pregnant or breastfeeding"><label for="c4" style="margin:0;font-weight:400;">Pregnant or breastfeeding</label></div>
+      <div class="check-row"><input type="checkbox" id="c5" name="condition" value="diagnosed sleep disorder"><label for="c5" style="margin:0;font-weight:400;">Diagnosed sleep disorder (e.g. insomnia, sleep apnea)</label></div>
+      <div class="check-row"><input type="checkbox" id="c6" name="condition" value="heart condition"><label for="c6" style="margin:0;font-weight:400;">Heart condition</label></div>
+      <div class="check-row"><input type="checkbox" id="c7" name="condition" value="medication that requires food"><label for="c7" style="margin:0;font-weight:400;">Currently taking medication that requires food</label></div>
+      <div class="check-row"><input type="checkbox" id="c8" name="condition" value="under 18"><label for="c8" style="margin:0;font-weight:400;">Under 18 years old</label></div>
+
+      <label for="other_notes">Anything else we should know?</label>
+      <textarea id="other_notes" name="other_notes" placeholder="Optional"></textarea>
+
+      <button class="btn stim" type="submit">Submit screening</button>
+    </form>
+
+    <div class="card" id="doneCard" style="display:none;">
+      <p id="doneMessage"></p>
+      <a class="btn stim" href="baseline.html" data-nav>Continue to baseline log</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h4>About this study</h4>
+        <p>An independent behavioral study on sleep restriction and fasting, run by student researchers for educational purposes.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Participate</h4>
+        <a href="protocol.html" data-nav>Read the protocol</a>
+        <a href="consent.html" data-nav>Informed consent</a>
+        <a href="register.html" data-nav>Join the study</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>Study coordinator<br>[coordinator email/phone]</p>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <span>Protocol WF-2026-01 &middot; v1.0 &middot; data downloads to your device only</span>
+      <span data-pid-badge>Not registered</span>
+    </div>
+  </footer>
+
+<script src="js/common.js"></script>
+<script>
+
+  document.getElementById("screeningForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const data = WakeFast.formToObject(e.target);
+    data.form = "screening";
+    data.conditions = data.condition || [];
+    delete data.condition;
+    if (!Array.isArray(data.conditions)) data.conditions = data.conditions ? [data.conditions] : [];
+    data.eligible = data.conditions.length === 0;
+    data.submitted_at = WakeFast.nowIso();
+
+    const pid = data.participant_id || "unknown";
+    WakeFast.downloadJSON(data, `${pid}_screening_${Date.now()}.json`);
+
+    document.getElementById("doneMessage").textContent = data.eligible
+      ? "Screening complete — you're eligible to continue."
+      : "Based on your answers, this study isn't a safe fit for you right now. Thank you for your honesty — you won't be asked to fast or restrict sleep. Please let your coordinator know.";
+    document.getElementById("doneCard").style.display = "block";
+    WakeFast.showFlash("Screening saved to a downloaded file.", "success");
+  });
+</script>
+</body>
+</html>

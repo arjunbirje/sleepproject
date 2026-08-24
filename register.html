@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join — Wake/Fast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="utility-bar">
+    <span><strong>Research recruitment site</strong> &mdash; participation is voluntary and can be withdrawn at any time</span>
+    <span>Questions? <a href="protocol.html" data-nav style="color:inherit;">Contact the study team</a></span>
+  </div>
+  <header class="topbar">
+    <a class="brand" href="index.html" data-nav>
+      <span class="brand-mark" aria-hidden="true">W/F</span>
+      <span class="brand-full">Wake/Fast Study<span class="brand-sub">Protocol WF-2026-01</span></span>
+    </a>
+    <nav class="topnav">
+      <a href="protocol.html" data-nav>Protocol</a>
+      <a href="consent.html" data-nav>Consent</a>
+      <span class="pid-badge" id="pidBadge" data-pid-badge>Not registered</span>
+    </nav>
+  </header>
+  <div class="flash-stack" id="flashStack"></div>
+
+  <main>
+    <span class="eyebrow">Step 2 of 2</span>
+    <h1>Join the study</h1>
+    <p>Enter a name or nickname and pick your group. Since this site has no server, groups aren't auto-balanced — check with your study coordinator for which group you've been assigned, or pick evenly across the three as people sign up.</p>
+
+    <form class="card" id="registerForm">
+      <div class="consent-check">
+        <input type="checkbox" id="consentRead" required>
+        <label for="consentRead">I've read the <a href="consent.html" data-nav>informed consent</a> document and understand the study's purpose, risks, and my right to withdraw at any time.</label>
+      </div>
+      <div class="consent-check">
+        <input type="checkbox" id="consentAge" required>
+        <label for="consentAge">I'm 18 years of age or older, and none of the exclusion criteria in the health screening apply to me based on what I currently know.</label>
+      </div>
+
+      <label class="first" for="display_name">Name or nickname</label>
+      <input type="text" id="display_name" name="display_name" placeholder="e.g. Jordan" required>
+      <p class="help">Only used to identify your own entries.</p>
+
+      <label for="group_assigned">Group</label>
+      <select id="group_assigned" name="group_assigned" required>
+        <option value="control">Group 1 — Control</option>
+        <option value="fast24">Group 2 — 24-Hour Fast</option>
+        <option value="intermittent">Group 3 — Intermittent Fast</option>
+      </select>
+
+      <button class="btn stim" type="submit" id="registerBtn" disabled>Register &amp; get my ID</button>
+      <p class="help" id="consentHelp">Check both boxes above to continue.</p>
+    </form>
+
+    <div class="card" id="resultCard" style="display:none;">
+      <h3 style="margin-top:0;">You're registered</h3>
+      <p>Your participant ID is <strong class="mono" id="pidOut"></strong> — a registration file has downloaded to your device. Keep the link below (or bookmark it) so your ID carries through to every form.</p>
+      <a class="btn stim" id="continueLink" href="screening.html" data-nav>Continue to health screening</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h4>About this study</h4>
+        <p>An independent behavioral study on sleep restriction and fasting, run by student researchers for educational purposes.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Participate</h4>
+        <a href="protocol.html" data-nav>Read the protocol</a>
+        <a href="consent.html" data-nav>Informed consent</a>
+        <a href="register.html" data-nav>Join the study</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>Study coordinator<br>[coordinator email/phone]</p>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <span>Protocol WF-2026-01 &middot; v1.0 &middot; data downloads to your device only</span>
+      <span data-pid-badge>Not registered</span>
+    </div>
+  </footer>
+
+<script src="js/common.js"></script>
+<script>
+  const consentRead = document.getElementById("consentRead");
+  const consentAge = document.getElementById("consentAge");
+  const registerBtn = document.getElementById("registerBtn");
+  const consentHelp = document.getElementById("consentHelp");
+
+  function updateConsentGate() {
+    const ok = consentRead.checked && consentAge.checked;
+    registerBtn.disabled = !ok;
+    consentHelp.style.display = ok ? "none" : "block";
+  }
+  consentRead.addEventListener("change", updateConsentGate);
+  consentAge.addEventListener("change", updateConsentGate);
+  updateConsentGate();
+
+  document.getElementById("registerForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!consentRead.checked || !consentAge.checked) return;
+
+    const name = document.getElementById("display_name").value.trim();
+    const group = document.getElementById("group_assigned").value;
+    if (!name) return;
+
+    const pid = WakeFast.makeId();
+    const record = {
+      form: "registration",
+      participant_id: pid,
+      display_name: name,
+      group_assigned: group,
+      consent_given: true,
+      consent_version: "1.0",
+      submitted_at: WakeFast.nowIso(),
+    };
+    WakeFast.downloadJSON(record, `${pid}_registration.json`);
+
+    document.getElementById("pidOut").textContent = pid;
+    document.getElementById("resultCard").style.display = "block";
+
+    const link = document.getElementById("continueLink");
+    const url = new URL(link.getAttribute("href"), window.location.href);
+    url.searchParams.set("pid", pid);
+    link.setAttribute("href", url.pathname + url.search);
+
+    // update the URL bar itself so pid is carried forward from this point on
+    const here = new URL(window.location.href);
+    here.searchParams.set("pid", pid);
+    window.history.replaceState({}, "", here.pathname + here.search);
+
+    WakeFast.wirePidThroughPage();
+  });
+</script>
+</body>
+</html>

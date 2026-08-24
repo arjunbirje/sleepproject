@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baseline log — Wake/Fast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="utility-bar">
+    <span><strong>Research recruitment site</strong> &mdash; participation is voluntary and can be withdrawn at any time</span>
+    <span>Questions? <a href="protocol.html" data-nav style="color:inherit;">Contact the study team</a></span>
+  </div>
+  <header class="topbar">
+    <a class="brand" href="index.html" data-nav>
+      <span class="brand-mark" aria-hidden="true">W/F</span>
+      <span class="brand-full">Wake/Fast Study<span class="brand-sub">Protocol WF-2026-01</span></span>
+    </a>
+    <nav class="topnav">
+      <a href="dashboard.html" data-nav>My forms</a>
+      <span class="pid-badge" id="pidBadge" data-pid-badge>Not registered</span>
+    </nav>
+  </header>
+  <div class="flash-stack" id="flashStack"></div>
+
+  <main>
+    <span class="eyebrow">Step 3 · The day before</span>
+    <h1>Baseline sleep &amp; food log</h1>
+    <p>Tell us about your normal day, so we have something to compare the study day against.</p>
+
+    <form class="card" id="baselineForm">
+      <input type="hidden" name="participant_id">
+
+      <label class="first" for="normal_bedtime">Normal bedtime</label>
+      <input type="time" id="normal_bedtime" name="normal_bedtime">
+
+      <label for="normal_waketime">Normal wake time</label>
+      <input type="time" id="normal_waketime" name="normal_waketime">
+
+      <label for="normal_sleep_hours">Usual hours of sleep</label>
+      <input type="number" id="normal_sleep_hours" name="normal_sleep_hours" step="0.25" min="0" max="14" placeholder="e.g. 7.5">
+
+      <label for="typical_meals">Typical meals/timing on a normal day</label>
+      <textarea id="typical_meals" name="typical_meals" placeholder="e.g. breakfast ~8am, lunch ~1pm, dinner ~7pm"></textarea>
+
+      <label for="typical_caffeine">Typical caffeine intake</label>
+      <input type="text" id="typical_caffeine" name="typical_caffeine" placeholder="e.g. 1 coffee in the morning">
+
+      <button class="btn stim" type="submit">Save baseline log</button>
+    </form>
+
+    <div class="card" id="doneCard" style="display:none;">
+      <p>Baseline log saved to a downloaded file.</p>
+      <a class="btn stim" href="dashboard.html" data-nav>Back to my forms</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h4>About this study</h4>
+        <p>An independent behavioral study on sleep restriction and fasting, run by student researchers for educational purposes.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Participate</h4>
+        <a href="protocol.html" data-nav>Read the protocol</a>
+        <a href="consent.html" data-nav>Informed consent</a>
+        <a href="register.html" data-nav>Join the study</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>Study coordinator<br>[coordinator email/phone]</p>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <span>Protocol WF-2026-01 &middot; v1.0 &middot; data downloads to your device only</span>
+      <span data-pid-badge>Not registered</span>
+    </div>
+  </footer>
+
+<script src="js/common.js"></script>
+<script>
+
+  document.getElementById("baselineForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const data = WakeFast.formToObject(e.target);
+    data.form = "baseline";
+    data.submitted_at = WakeFast.nowIso();
+    const pid = data.participant_id || "unknown";
+    WakeFast.downloadJSON(data, `${pid}_baseline_${Date.now()}.json`);
+    document.getElementById("doneCard").style.display = "block";
+    WakeFast.showFlash("Baseline log saved to a downloaded file.", "success");
+  });
+</script>
+</body>
+</html>

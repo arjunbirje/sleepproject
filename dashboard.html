@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My forms — Wake/Fast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="utility-bar">
+    <span><strong>Research recruitment site</strong> &mdash; participation is voluntary and can be withdrawn at any time</span>
+    <span>Questions? <a href="protocol.html" data-nav style="color:inherit;">Contact the study team</a></span>
+  </div>
+  <header class="topbar">
+    <a class="brand" href="index.html" data-nav>
+      <span class="brand-mark" aria-hidden="true">W/F</span>
+      <span class="brand-full">Wake/Fast Study<span class="brand-sub">Protocol WF-2026-01</span></span>
+    </a>
+    <nav class="topnav">
+      <a href="protocol.html" data-nav>Protocol</a>
+      <a href="consent.html" data-nav>Consent</a>
+      <span class="pid-badge" id="pidBadge" data-pid-badge>Not registered</span>
+    </nav>
+  </header>
+  <div class="flash-stack" id="flashStack"></div>
+
+  <main>
+    <span class="eyebrow">Study day</span>
+    <h1>My forms</h1>
+    <p>Every submission downloads a small JSON file tagged with your participant ID — send those files to your study coordinator when you're done.</p>
+
+    <div class="card" id="noPidCard" style="display:none;">
+      <h3 style="margin-top:0;">No participant ID found</h3>
+      <p>Either register first, or if you already have an ID, enter it here:</p>
+      <label class="first" for="manualPid">Participant ID</label>
+      <input type="text" id="manualPid" class="mono" placeholder="e.g. a1b2c3d4">
+      <button class="btn stim" type="button" id="applyPid">Use this ID</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Setup</h3>
+      <ul>
+        <li><a href="screening.html" data-nav>Health screening</a> — do this once, before anything else</li>
+        <li><a href="baseline.html" data-nav>Baseline sleep/food log</a> — do this once, the day before</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">During the study day</h3>
+      <ul>
+        <li><a href="checkin.html" data-nav>Bed / wake check-in</a> — log each time you go to bed or wake up</li>
+        <li><a href="kss.html" data-nav>Sleepiness rating (KSS)</a> — submit at each scheduled check-in</li>
+        <li><a href="pvt.html" data-nav>Reaction-time test</a> — submit at each scheduled check-in</li>
+        <li><a href="symptoms.html" data-nav>Symptom check</a> — submit at each scheduled check-in</li>
+      </ul>
+    </div>
+
+    <p class="help">You can submit the sleepiness rating, reaction-time test, and symptom check as many times as your schedule calls for — each submission downloads its own file.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h4>About this study</h4>
+        <p>An independent behavioral study on sleep restriction and fasting, run by student researchers for educational purposes.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Participate</h4>
+        <a href="protocol.html" data-nav>Read the protocol</a>
+        <a href="consent.html" data-nav>Informed consent</a>
+        <a href="register.html" data-nav>Join the study</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>Study coordinator<br>[coordinator email/phone]</p>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <span>Protocol WF-2026-01 &middot; v1.0 &middot; data downloads to your device only</span>
+      <span data-pid-badge>Not registered</span>
+    </div>
+  </footer>
+
+<script src="js/common.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const pid = WakeFast.currentPid();
+    if (!pid) document.getElementById("noPidCard").style.display = "block";
+
+    document.getElementById("applyPid").addEventListener("click", function () {
+      const val = document.getElementById("manualPid").value.trim();
+      if (!val) return;
+      const here = new URL(window.location.href);
+      here.searchParams.set("pid", val);
+      window.location.href = here.pathname + here.search;
+    });
+  });
+</script>
+</body>
+</html>
